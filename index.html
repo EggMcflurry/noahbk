@@ -1,0 +1,1847 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141a33">
+  <title>Gott nytt år</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff4dc;
+      --muted: #c9c3e6;
+      --gold: #ffd078;
+      --rose: #e0607e;
+      --night: #141a33;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--night);
+      color: var(--ink);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    #party-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      filter: saturate(1.12) brightness(1.06);
+    }
+
+    #painting {
+      position: fixed;
+      display: none;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* lasers and confetti, drawn above the painting */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .shade {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(90deg, rgb(10 12 28 / 46%) 0%, rgb(10 12 28 / 16%) 48%, transparent 82%), linear-gradient(0deg, rgb(10 12 28 / 22%), transparent 44%);
+      pointer-events: none;
+    }
+
+    .topline, .controls, .greeting, .footer {
+      position: fixed;
+      z-index: 1;
+    }
+
+    .topline {
+      top: clamp(24px, 5vh, 52px);
+      left: clamp(24px, 6vw, 88px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .pixel-star {
+      width: 9px;
+      height: 9px;
+      background: var(--gold);
+      box-shadow: 4px 4px 0 var(--gold), -4px 4px 0 var(--gold), 0 8px 0 var(--gold);
+      transform: scale(.58);
+    }
+
+    .controls {
+      top: clamp(20px, 4vh, 42px);
+      right: clamp(20px, 5vw, 68px);
+      display: flex;
+      gap: 8px;
+    }
+
+    .control {
+      min-height: 40px;
+      padding: 0 13px;
+      border: 1px solid rgb(255 244 220 / 32%);
+      border-radius: 2px;
+      background: rgb(14 18 38 / 58%);
+      color: var(--ink);
+      font: 700 10px "Courier New", Courier, monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .control:hover, .control:focus-visible {
+      border-color: var(--gold);
+      background: rgb(14 18 38 / 88%);
+      outline: none;
+    }
+
+    .greeting {
+      left: clamp(24px, 10vw, 148px);
+      top: 50%;
+      width: min(590px, 76vw);
+      transform: translateY(-42%);
+      animation: arrive 700ms steps(8, end) both;
+    }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 620px;
+      margin: 0;
+      font-size: clamp(42px, 7vw, 88px);
+      line-height: .98;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0 #5b3a8c, 8px 8px 0 rgb(8 6 20 / 50%);
+    }
+
+    .countdown {
+      margin: 26px 0 0;
+      color: var(--ink);
+      font-size: clamp(20px, 2.6vw, 30px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-shadow: 3px 3px 0 #5b3a8c;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .message {
+      max-width: 280px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .rule {
+      display: block;
+      width: 54px;
+      height: 4px;
+      margin-top: 30px;
+      background: var(--rose);
+      box-shadow: 8px 4px 0 rgb(255 208 120 / 40%);
+    }
+
+    .footer {
+      right: clamp(24px, 5vw, 68px);
+      bottom: 28px;
+      color: rgb(255 244 220 / 70%);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translate(-12px, -42%); }
+      to { opacity: 1; transform: translate(0, -42%); }
+    }
+
+    @media (max-width: 600px) {
+      .topline { top: 24px; font-size: 9px; letter-spacing: 1.4px; }
+      .controls { top: 60px; left: 24px; right: auto; }
+      .control { min-height: 36px; font-size: 9px; }
+      .greeting { top: 49%; width: calc(100vw - 48px); }
+      .eyebrow { margin-bottom: 16px; font-size: 9px; }
+      .message { max-width: 300px; font-size: 12px; }
+      .rule { margin-top: 22px; }
+      .footer { bottom: 18px; font-size: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="party-scene" aria-hidden="true"></canvas>
+  <img id="painting" src="painting.jpg" alt="" aria-hidden="true">
+  <canvas id="fx-layer" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <div class="topline"><span class="pixel-star" aria-hidden="true"></span> Nyårsnatt i 8 bitar</div>
+  <nav class="controls" aria-label="Sceninställningar">
+    <button class="control" id="fireworks-toggle" type="button" title="Pausa fyrverkerierna">Pausa fyrverkerier</button>
+    <button class="control" id="fullscreen-toggle" type="button" title="Visa i helskärm">Helskärm</button>
+  </nav>
+
+  <main class="greeting">
+    <p class="eyebrow" id="eyebrow">Nedräkning till nyår</p>
+    <h1>Gott<br>nytt år</h1>
+    <p class="countdown" id="countdown" aria-live="off">--:--:--</p>
+    <p class="message" id="message">Champagnen är kall, raketerna står redo och det finns alltid plats för en till.</p>
+    <span class="rule" aria-hidden="true"></span>
+  </main>
+
+  <div class="footer">Skål för det nya <span aria-hidden="true">&bull;</span> Känn dig som hemma</div>
+
+  <script>
+    const canvas = document.querySelector("#party-scene");
+    const sceneContext = canvas.getContext("2d");
+    const fxCanvas = document.querySelector("#fx-layer");
+    const fxContext = fxCanvas.getContext("2d");
+    // pixelRect and friends draw on `context`; it points at the fx layer
+    // only while lasers and confetti are drawn.
+    let context = sceneContext;
+    const fireworksButton = document.querySelector("#fireworks-toggle");
+    const fullscreenButton = document.querySelector("#fullscreen-toggle");
+    const eyebrowEl = document.querySelector("#eyebrow");
+    const countdownEl = document.querySelector("#countdown");
+    const messageEl = document.querySelector("#message");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ?preview=SECONDS starts a countdown that ends that many seconds from now.
+    const previewSeconds = Number(new URLSearchParams(location.search).get("preview"));
+    const startNow = new Date();
+    const celebratingToday = startNow.getMonth() === 0 && startNow.getDate() === 1;
+    const targetYear = celebratingToday ? startNow.getFullYear() : startNow.getFullYear() + 1;
+    let target = previewSeconds > 0
+      ? Date.now() + previewSeconds * 1000
+      : new Date(targetYear, 0, 1, 0, 0, 0).getTime();
+    const CELEBRATION_LENGTH = 90 * 1000;
+
+    const windowLayouts = [
+      { left: .08, top: .12, width: .22, height: .16 },
+      { left: .68, top: .12, width: .27, height: .34 }
+    ];
+    const PALETTE = ["#ffd078", "#e0607e", "#8fd6ff", "#b8d68b", "#c79bff", "#fff4dc"];
+    const skyWindows = [];
+    const stars = [];
+    const confetti = [];
+    let sceneWidth = 0;
+    let sceneHeight = 0;
+    let paused = reducedMotion;
+    let frame = 0;
+    let lastCountdownText = "";
+
+    const BPM = 124;
+    const BEAT_MS = 60000 / BPM;
+    const DJS = [
+      { name: "MARCUS", shirt: "#15151f", text: "#ffd078", skin: "#f1caa4", hair: "#5a3529", cup: "#e0607e", side: -1, phase: 0 },
+      { name: "NOAH", shirt: "#5b3a8c", text: "#fff4dc", skin: "#e8c89c", hair: "#2a1d18", cup: "#8fd6ff", side: 1, phase: 2 }
+    ];
+    const SKINS = ["#f1caa4", "#e8c89c", "#d9a074", "#a8704a", "#6e4630"];
+    const HAIRS = ["#2a1d18", "#5a3529", "#c98a3e", "#e8d9a0", "#1b1b24", "#9a3b3b"];
+    const SHIRTS = ["#e0607e", "#8fd6ff", "#b8d68b", "#c79bff", "#ffd078", "#f2eee0", "#3a7a55", "#d87967"];
+    const PANTS = ["#263b37", "#20262a", "#3a3f5c", "#493d32", "#2f2f6a"];
+    const dancers = [];
+    // Pixel font for the DJ shirts: 5 rows per glyph, variable width.
+    const GLYPHS = {
+      M: ["10001", "11011", "10101", "10001", "10001"],
+      A: ["010", "101", "111", "101", "101"],
+      R: ["110", "101", "110", "101", "101"],
+      C: ["011", "100", "100", "100", "011"],
+      U: ["101", "101", "101", "101", "111"],
+      S: ["011", "100", "010", "001", "110"],
+      N: ["1001", "1101", "1011", "1001", "1001"],
+      O: ["010", "101", "101", "101", "010"],
+      H: ["101", "101", "111", "101", "101"],
+      F: ["111", "100", "110", "100", "100"],
+      Z: ["111", "001", "010", "100", "111"],
+      B: ["110", "101", "110", "101", "110"],
+      J: ["001", "001", "001", "101", "010"],
+      E: ["111", "100", "110", "100", "111"],
+      V: ["101", "101", "101", "101", "010"],
+      I: ["111", "010", "010", "010", "111"],
+      D: ["110", "101", "101", "101", "110"],
+      W: ["10001", "10001", "10101", "11011", "10001"],
+      " ": ["00", "00", "00", "00", "00"]
+    };
+
+    function personScale() {
+      return Math.max(1, Math.floor(sceneWidth / 500));
+    }
+
+    function pick(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    const DANCE_MOVES = [
+      "arms", "sway", "jump", "shuffle", "pump", "bounce", "spin",
+      "robot", "disco", "headbang", "twist", "sprinkler", "floss", "runningman", "wave"
+    ];
+
+    function pickMoves() {
+      const pool = DANCE_MOVES.slice();
+      const count = 2 + Math.floor(Math.random() * 2);
+      const moves = [];
+      for (let i = 0; i < count; i += 1) moves.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      return moves;
+    }
+
+    function crowdScale() {
+      return personScale() + 1;
+    }
+
+    function resizeScene() {
+      const pixelScale = 1.5;
+      sceneWidth = Math.ceil(window.innerWidth / pixelScale);
+      sceneHeight = Math.ceil(window.innerHeight / pixelScale);
+      canvas.width = sceneWidth;
+      canvas.height = sceneHeight;
+      fxCanvas.width = sceneWidth;
+      fxCanvas.height = sceneHeight;
+      paintingBox = "";
+      skyWindows.length = 0;
+      stars.length = 0;
+      dancers.length = 0;
+      const dancerCount = Math.max(8, Math.min(18, Math.floor(sceneWidth / 60))) + 70;
+      for (let i = 0; i < dancerCount; i += 1) {
+        dancers.push({
+          xf: .22 + (i + Math.random() * .8) / dancerCount * .68,
+          yf: Math.random(),
+          skin: pick(SKINS),
+          hair: pick(HAIRS),
+          shirt: pick(SHIRTS),
+          pants: pick(PANTS),
+          hat: Math.random() > .55 ? pick(PALETTE) : null,
+          outfit: pick(["pants", "pants", "pants", "dress", "dress", "shorts"]),
+          hairStyle: pick(["short", "short", "long", "long", "bun", "mohawk"]),
+          shades: Math.random() > .8,
+          // Each dancer has their own groove: a tempo that still sits on the
+          // beat (half, normal or double time), an offset from the beat,
+          // a few favourite moves and how often they switch between them.
+          moves: pickMoves(),
+          tempo: pick([.5, 1, 1, 1, 2]),
+          offset: Math.floor(Math.random() * 4) / 4 + Math.random() * .08,
+          bars: pick([4, 8, 8, 16]),
+          glassHand: Math.random() > .5 ? 1 : -1,
+          sipEvery: 3 + Math.floor(Math.random() * 6)
+        });
+      }
+      dancers.sort((a, b) => a.yf - b.yf);
+      // The HUSS guy: one of the front rows, near the middle of the floor.
+      const front = dancers.slice(-15);
+      const hussGuy = front.reduce((best, d) => (Math.abs(d.xf - .5) < Math.abs(best.xf - .5) ? d : best), front[0]);
+      hussGuy.huss = true;
+      hussGuy.hat = null;
+      hussGuy.outfit = "pants";
+      // stand him in the very front row so nobody hides his boxing
+      hussGuy.yf = 1;
+      dancers.splice(dancers.indexOf(hussGuy), 1);
+      dancers.push(hussGuy);
+      for (const layout of windowLayouts) {
+        const skyWindow = {
+          x: Math.floor(sceneWidth * layout.left),
+          y: Math.floor(sceneHeight * layout.top),
+          width: Math.floor(sceneWidth * layout.width),
+          height: Math.floor(sceneHeight * layout.height),
+          rockets: [],
+          sparks: [],
+          skyline: []
+        };
+        let bx = skyWindow.x;
+        while (bx < skyWindow.x + skyWindow.width) {
+          const w = 4 + Math.floor(Math.random() * 9);
+          const h = Math.floor(skyWindow.height * (.12 + Math.random() * .28));
+          const lit = [];
+          for (let i = 0; i < Math.floor(w * h / 18); i += 1) {
+            lit.push({ dx: 1 + Math.floor(Math.random() * Math.max(1, w - 2)), dy: 2 + Math.floor(Math.random() * Math.max(1, h - 3)) });
+          }
+          skyWindow.skyline.push({ x: bx, w, h, lit });
+          bx += w;
+        }
+        for (let i = 0; i < Math.floor(skyWindow.width * skyWindow.height / 900); i += 1) {
+          stars.push({
+            x: skyWindow.x + 2 + Math.random() * (skyWindow.width - 4),
+            y: skyWindow.y + 2 + Math.random() * skyWindow.height * .55,
+            phase: Math.random() * 200
+          });
+        }
+        skyWindows.push(skyWindow);
+      }
+    }
+
+    function pixelUnit(referenceWidth) {
+      return Math.max(2, Math.floor(sceneWidth / (referenceWidth * 2)) * 2);
+    }
+
+    function pixelRect(x, y, width, height, color) {
+      context.fillStyle = color;
+      context.fillRect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+    }
+
+    function celebrating(now) {
+      return now >= target && now < target + CELEBRATION_LENGTH;
+    }
+
+    // ---------- fireworks ----------
+
+    function launchRocket(skyWindow) {
+      skyWindow.rockets.push({
+        x: skyWindow.x + 6 + Math.random() * (skyWindow.width - 12),
+        y: skyWindow.y + skyWindow.height,
+        vy: -(.9 + Math.random() * .5),
+        burstY: skyWindow.y + skyWindow.height * (.15 + Math.random() * .35),
+        color: PALETTE[Math.floor(Math.random() * PALETTE.length)]
+      });
+    }
+
+    function burst(skyWindow, rocket) {
+      const count = 22 + Math.floor(Math.random() * 18);
+      const speed = .5 + Math.random() * .5;
+      const second = Math.random() > .6 ? PALETTE[Math.floor(Math.random() * PALETTE.length)] : rocket.color;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (i / count) * Math.PI * 2;
+        const s = speed * (.7 + Math.random() * .3);
+        skyWindow.sparks.push({
+          x: rocket.x,
+          y: rocket.y,
+          vx: Math.cos(angle) * s,
+          vy: Math.sin(angle) * s,
+          life: 60 + Math.floor(Math.random() * 30),
+          color: i % 2 ? rocket.color : second
+        });
+      }
+    }
+
+    function updateFireworks(skyWindow, now) {
+      const rate = celebrating(now) ? .09 : .012;
+      if (!paused && Math.random() < rate * skyWindow.width / 120) launchRocket(skyWindow);
+
+      for (const rocket of skyWindow.rockets) {
+        if (!paused) rocket.y += rocket.vy;
+        if (rocket.y <= rocket.burstY) {
+          burst(skyWindow, rocket);
+          rocket.done = true;
+        }
+      }
+      skyWindow.rockets = skyWindow.rockets.filter((rocket) => !rocket.done);
+
+      if (!paused) {
+        for (const spark of skyWindow.sparks) {
+          spark.x += spark.vx;
+          spark.y += spark.vy;
+          spark.vx *= .985;
+          spark.vy = spark.vy * .985 + .012;
+          spark.life -= 1;
+        }
+        skyWindow.sparks = skyWindow.sparks.filter((spark) => spark.life > 0);
+      }
+    }
+
+    function drawSky(skyWindow) {
+      const { x, y, width, height } = skyWindow;
+      pixelRect(x - 3, y - 3, width + 6, height + 6, "#c9a15e");
+      pixelRect(x, y, width, height, "#0b1030");
+      pixelRect(x + 2, y + 2, width - 4, height - 4, "#121a44");
+      pixelRect(x + 2, y + Math.floor(height * .55), width - 4, Math.ceil(height * .45) - 2, "#1b2050");
+
+      context.save();
+      context.beginPath();
+      context.rect(x + 2, y + 2, width - 4, height - 4);
+      context.clip();
+
+      for (const star of stars) {
+        if (star.x < x || star.x > x + width || star.y < y || star.y > y + height) continue;
+        const twinkle = Math.floor((frame + star.phase) / 40) % 5 === 0;
+        pixelRect(star.x, star.y, 1, 1, twinkle ? "#8f96c8" : "#e8ecff");
+      }
+
+      for (const rocket of skyWindow.rockets) {
+        pixelRect(rocket.x, rocket.y, 1, 3, "#fff4dc");
+        pixelRect(rocket.x, rocket.y + 3, 1, 2, "rgb(255 208 120 / 50%)");
+      }
+      for (const spark of skyWindow.sparks) {
+        const fading = spark.life < 18;
+        if (fading && spark.life % 3 === 0) continue;
+        pixelRect(spark.x, spark.y, 1, 1, spark.color);
+        if (spark.life > 50) pixelRect(spark.x - spark.vx * 2, spark.y - spark.vy * 2, 1, 1, "rgb(255 244 220 / 45%)");
+      }
+
+      const base = y + height - 2;
+      for (const building of skyWindow.skyline) {
+        pixelRect(building.x, base - building.h, building.w, building.h, "#070a1e");
+        for (const light of building.lit) {
+          pixelRect(building.x + light.dx, base - building.h + light.dy, 1, 1, "#ffd078");
+        }
+      }
+      context.restore();
+    }
+
+    function drawWindowFrame(skyWindow) {
+      const { x, y, width, height } = skyWindow;
+      pixelRect(x + Math.floor(width / 2) - 1, y, 2, height, "#6d4f86");
+      pixelRect(x, y + Math.floor(height / 2) - 1, width, 2, "#6d4f86");
+      pixelRect(x - 5, y + height + 3, width + 10, 4, "#d9b26e");
+    }
+
+    // ---------- room ----------
+
+    function drawGarland() {
+      const sag = Math.max(4, Math.floor(sceneHeight * .03));
+      const top = Math.floor(sceneHeight * .05);
+      const steps = 120;
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        const swing = Math.abs(Math.sin(t * Math.PI * 4));
+        const gx = t * sceneWidth;
+        const gy = top + swing * sag;
+        pixelRect(gx, gy, 2, 2, i % 3 === 0 ? "#e8ecff" : "#c9a15e");
+      }
+      for (let flag = 0; flag < 16; flag += 1) {
+        const t = (flag + .5) / 16;
+        const fx = Math.floor(t * sceneWidth);
+        const fy = Math.floor(top + Math.abs(Math.sin(t * Math.PI * 4)) * sag) + 2;
+        const color = PALETTE[flag % PALETTE.length];
+        pixelRect(fx - 3, fy, 7, 2, color);
+        pixelRect(fx - 2, fy + 2, 5, 2, color);
+        pixelRect(fx - 1, fy + 4, 3, 2, color);
+        pixelRect(fx, fy + 6, 1, 1, color);
+      }
+    }
+
+    function clockLayout() {
+      const cx = Math.floor(sceneWidth * .42);
+      const cy = Math.floor(sceneHeight * .24);
+      const radius = Math.max(10, Math.floor(Math.min(sceneWidth, sceneHeight) * .075));
+      const pendulumBottom = cy + radius + 3 + Math.floor(radius * .6) + 6;
+      return { cx, cy, radius, pendulumBottom };
+    }
+
+    function drawClock(now) {
+      const { cx, cy, radius } = clockLayout();
+
+      for (let r = radius + 3; r >= 0; r -= 1) {
+        const color = r > radius + 1 ? "#5a3d2e" : r > radius - 1 ? "#c9a15e" : "#f6ecd2";
+        context.fillStyle = color;
+        context.beginPath();
+        context.arc(cx, cy, r, 0, Math.PI * 2);
+        context.fill();
+        if (r < radius - 1) break;
+      }
+      for (let tick = 0; tick < 12; tick += 1) {
+        const angle = tick / 12 * Math.PI * 2;
+        const tx = cx + Math.sin(angle) * (radius - 3);
+        const ty = cy - Math.cos(angle) * (radius - 3);
+        pixelRect(tx - 1, ty - 1, tick % 3 === 0 ? 3 : 2, tick % 3 === 0 ? 3 : 2, "#2a2440");
+      }
+
+      const date = new Date(now);
+      const seconds = date.getSeconds();
+      const minutes = date.getMinutes() + seconds / 60;
+      const hours = (date.getHours() % 12) + minutes / 60;
+      const hand = (fraction, length, width, color) => {
+        const angle = fraction * Math.PI * 2;
+        const steps = Math.ceil(length);
+        for (let s = 0; s <= steps; s += 1) {
+          pixelRect(cx + Math.sin(angle) * s - width / 2, cy - Math.cos(angle) * s - width / 2, width, width, color);
+        }
+      };
+      hand(hours / 12, radius * .5, 2, "#2a2440");
+      hand(minutes / 60, radius * .78, 2, "#2a2440");
+      hand(seconds / 60, radius * .82, 1, "#e0607e");
+      pixelRect(cx - 1, cy - 1, 3, 3, "#c9a15e");
+
+      pixelRect(cx - 1, cy + radius + 3, 2, Math.floor(radius * .6), "#5a3d2e");
+      const swing = Math.sin(now / 1000 * Math.PI) * radius * .25;
+      pixelRect(cx + swing - 3, cy + radius + 3 + Math.floor(radius * .6), 6, 6, "#c9a15e");
+    }
+
+    function drawBalloons(now) {
+      const balloons = [
+        { x: .33, y: .1, color: "#e0607e" },
+        { x: .36, y: .14, color: "#c79bff" },
+        { x: .62, y: .12, color: "#ffd078" },
+        { x: .645, y: .16, color: "#8fd6ff" }
+      ];
+      const unit = pixelUnit(260);
+      balloons.forEach((balloon, index) => {
+        const bob = reducedMotion ? 0 : Math.round(Math.sin(now / 900 + index * 1.7) * unit);
+        const bx = Math.floor(sceneWidth * balloon.x);
+        const by = Math.floor(sceneHeight * balloon.y) + bob;
+        pixelRect(bx + unit, by, 4 * unit, unit, balloon.color);
+        pixelRect(bx, by + unit, 6 * unit, 5 * unit, balloon.color);
+        pixelRect(bx + unit, by + 6 * unit, 4 * unit, unit, balloon.color);
+        pixelRect(bx + 2 * unit, by + 7 * unit, 2 * unit, unit, balloon.color);
+        pixelRect(bx + unit, by + 2 * unit, unit, 2 * unit, "rgb(255 255 255 / 55%)");
+        for (let s = 0; s < 10; s += 1) {
+          pixelRect(bx + 3 * unit + (s % 2), by + (8 + s) * unit, 1, unit, "#e8ecff");
+        }
+      });
+    }
+
+    function drawTable(ground, now) {
+      const unit = pixelUnit(220);
+      const left = Math.floor(sceneWidth * .3);
+      const width = 34 * unit;
+      const top = ground - 12 * unit;
+
+      pixelRect(left, top, width, 2 * unit, "#8a5a3c");
+      pixelRect(left - unit, top - unit, width + 2 * unit, unit, "#b07a4e");
+      pixelRect(left + 2 * unit, top + 2 * unit, 2 * unit, 10 * unit, "#5a3d2e");
+      pixelRect(left + width - 4 * unit, top + 2 * unit, 2 * unit, 10 * unit, "#5a3d2e");
+      pixelRect(left, top + 2 * unit, width, unit, "#e8ecff");
+      for (let fringe = 0; fringe < width; fringe += 3 * unit) {
+        pixelRect(left + fringe, top + 3 * unit, unit, unit, "#e8ecff");
+      }
+
+      // bottle in ice bucket
+      const bucketX = left + 3 * unit;
+      pixelRect(bucketX + 3 * unit, top - 16 * unit, 3 * unit, 12 * unit, "#1f4d34");
+      pixelRect(bucketX, top - 7 * unit, 8 * unit, 7 * unit, "#9aa4c8");
+      pixelRect(bucketX + unit, top - 7 * unit, 6 * unit, unit, "#e8ecff");
+      pixelRect(bucketX + unit, top - 5 * unit, 6 * unit, 4 * unit, "#c7cfe8");
+      pixelRect(bucketX + 3 * unit, top - 19 * unit, 3 * unit, 3 * unit, "#ffd078");
+      pixelRect(bucketX + 3 * unit, top - 13 * unit, 3 * unit, 2 * unit, "#f6ecd2");
+      pixelRect(bucketX + 4 * unit, top - 15 * unit, unit, 2 * unit, "#3a7a55");
+
+      // glasses
+      [left + 15 * unit, left + 21 * unit].forEach((gx, index) => {
+        pixelRect(gx, top - unit, 4 * unit, unit, "#e8ecff");
+        pixelRect(gx + unit + unit / 2, top - 4 * unit, unit, 3 * unit, "#e8ecff");
+        pixelRect(gx, top - 11 * unit, 4 * unit, 7 * unit, "rgb(232 236 255 / 55%)");
+        pixelRect(gx + unit / 2, top - 9 * unit, 3 * unit, 5 * unit, "#f3c76a");
+        pixelRect(gx + unit / 2, top - 9 * unit, 3 * unit, unit, "#fff0c2");
+        for (let b = 0; b < 3; b += 1) {
+          const rise = ((Math.floor(now / 120) + b * 7 + index * 3) % 10) / 10;
+          pixelRect(gx + unit + (b % 2) * unit, top - 5 * unit - rise * 4 * unit, 1, 1, "#fff8e8");
+        }
+      });
+
+      // party hat lying on the table
+      const hatX = left + 27 * unit;
+      pixelRect(hatX, top - 2 * unit, 6 * unit, 2 * unit, "#c79bff");
+      pixelRect(hatX + unit, top - 4 * unit, 4 * unit, 2 * unit, "#c79bff");
+      pixelRect(hatX + 2 * unit, top - 6 * unit, 2 * unit, 2 * unit, "#c79bff");
+      pixelRect(hatX + unit, top - 3 * unit, 4 * unit, unit, "#ffd078");
+      pixelRect(hatX + 2 * unit, top - 7 * unit, 2 * unit, unit, "#ffd078");
+    }
+
+    function drawSleepingDog(ground, now) {
+      const dogWidth = Math.round(Math.max(88, Math.min(156, sceneWidth * .17)));
+      const scale = dogWidth / 76;
+      const x = sceneWidth - Math.round(84 * scale);
+      const party = celebrating(now);
+      const breath = reducedMotion ? 0 : -Math.round(Math.max(0, Math.sin(now / 900)) * 2 * scale);
+      const rect = (left, top, width, height, color) => {
+        pixelRect(
+          x + Math.round(left * scale),
+          ground + Math.round(top * scale),
+          Math.max(1, Math.round(width * scale)),
+          Math.max(1, Math.round(height * scale)),
+          color
+        );
+      };
+
+      rect(-5, -11, 86, 11, "#3a2b52");
+      rect(-4, -10, 84, 8, "#c9a15e");
+      rect(-2, -9, 80, 7, "#5b3a8c");
+      rect(3, -8, 70, 4, "#7d5bb0");
+      rect(-5, -2, 86, 2, "#241a33");
+
+      const head = party ? -6 : 0;
+      rect(14, -17 + breath, 54, 13, "#aaa99f");
+      rect(16, -18 + breath, 51, 13, "#f2eee0");
+      rect(23, -21 + breath, 37, 4, "#fffdf7");
+      rect(55, -16 + breath, 12, 10, "#e4ddce");
+      rect(64, -17 + breath, 8, 6, "#d1c5b5");
+      rect(69, -21 + breath, 7, 6, "#d1c5b5");
+
+      rect(7, -24 + head + breath, 21, 15, "#d1c5b5");
+      rect(9, -25 + head + breath, 17, 14, "#f2eee0");
+      rect(13, -27 + head + breath, 11, 4, "#fffdf7");
+      rect(3, -26 + head + breath, 6, 4, "#f2eee0");
+      rect(5, -22 + head + breath, 6, 4, "#e5d9c6");
+      rect(4, -17 + head + breath, 12, 6, "#fff9ec");
+      rect(2, -16 + head + breath, 3, 2, "#302a29");
+      if (party) {
+        rect(12, -21 + head + breath, 3, 3, "#302a29");
+      } else {
+        rect(13, -20 + breath, 4, 1, "#493d32");
+      }
+      // party hat
+      rect(12, -31 + head + breath, 10, 3, "#e0607e");
+      rect(14, -35 + head + breath, 6, 4, "#e0607e");
+      rect(16, -38 + head + breath, 2, 3, "#e0607e");
+      rect(13, -30 + head + breath, 8, 1, "#ffd078");
+      rect(16, -40 + head + breath, 3, 2, "#ffd078");
+
+      rect(22, -7, 11, 3, "#d1c5b5");
+      rect(38, -7, 12, 3, "#fff9ec");
+      rect(54, -7, 10, 3, "#d1c5b5");
+
+      const float = Math.floor((frame % 90) / 45);
+      if (party) {
+        rect(32, -44 - float, 2, 7, "#ffd078");
+        rect(32, -35 - float, 2, 2, "#ffd078");
+      } else {
+        rect(29, -35 - float, 6, 2, "#ffd078");
+        rect(33, -33 - float, 2, 2, "#ffd078");
+        rect(31, -31 - float, 2, 2, "#ffd078");
+        rect(29, -29 - float, 6, 2, "#ffd078");
+        rect(39, -40 - float, 4, 1, "#e8ecff");
+        rect(41, -39 - float, 1, 1, "#e8ecff");
+        rect(40, -38 - float, 1, 1, "#e8ecff");
+        rect(39, -37 - float, 4, 1, "#e8ecff");
+      }
+    }
+
+    // ---------- dance floor ----------
+
+    function pixelLine(x0, y0, x1, y1, width, color) {
+      const distance = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      const steps = Math.max(1, Math.ceil(distance / Math.max(1, width / 2)));
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        pixelRect(x0 + (x1 - x0) * t - width / 2, y0 + (y1 - y0) * t - width / 2, width, width, color);
+      }
+    }
+
+    function textWidth(text) {
+      let width = -1;
+      for (const ch of text) width += (GLYPHS[ch] || GLYPHS[" "])[0].length + 1;
+      return width;
+    }
+
+    function drawPixelText(text, x, y, px, color) {
+      let cursor = x;
+      for (const ch of text) {
+        const glyph = GLYPHS[ch] || GLYPHS[" "];
+        glyph.forEach((row, r) => {
+          for (let c = 0; c < row.length; c += 1) {
+            if (row[c] === "1") pixelRect(cursor + c * px, y + r * px, px, px, color);
+          }
+        });
+        cursor += (glyph[0].length + 1) * px;
+      }
+    }
+
+    function beatInfo(now) {
+      return { index: Math.floor(now / BEAT_MS), phase: (now % BEAT_MS) / BEAT_MS };
+    }
+
+    function boothLayout(ground) {
+      // DJs (and their booth) are drawn 1.5x the crowd, rounded to whole pixels.
+      const s = Math.max(2, Math.round(personScale() * 1.5));
+      const cx = Math.floor(sceneWidth * .6);
+      return { s, cx, top: ground - 20 * s, djXs: [cx - 21 * s, cx + 21 * s] };
+    }
+
+    function djTorsoTop(booth, now) {
+      const beat = beatInfo(now);
+      const nod = !reducedMotion && beat.phase < .35 ? booth.s : 0;
+      return booth.top - 16 * booth.s + nod;
+    }
+
+    function drawDJBody(dj, djX, booth, now) {
+      const { s } = booth;
+      const torsoW = 29;
+      const left = djX - 14 * s;
+      const torsoTop = djTorsoTop(booth, now);
+
+      pixelRect(left, torsoTop, torsoW * s, 18 * s, dj.shirt);
+      pixelRect(left, torsoTop, s, s, "#1b2142");
+      pixelRect(left + (torsoW - 1) * s, torsoTop, s, s, "#1b2142");
+      pixelRect(djX - 3 * s, torsoTop, 7 * s, 2 * s, dj.skin);
+      const tw = textWidth(dj.name);
+      drawPixelText(dj.name, djX - Math.floor(tw / 2) * s, torsoTop + 3 * s, s, dj.text);
+
+      pixelRect(djX - 2 * s, torsoTop - 2 * s, 5 * s, 2 * s, dj.skin);
+      pixelRect(djX - 6 * s, torsoTop - 13 * s, 13 * s, 11 * s, dj.skin);
+      pixelRect(djX - 6 * s, torsoTop - 14 * s, 13 * s, 3 * s, dj.hair);
+      pixelRect(djX - 6 * s, torsoTop - 12 * s, 2 * s, 3 * s, dj.hair);
+      pixelRect(djX + 5 * s, torsoTop - 12 * s, 2 * s, 3 * s, dj.hair);
+      pixelRect(djX - 3 * s, torsoTop - 8 * s, s, 2 * s, "#263b37");
+      pixelRect(djX + 3 * s, torsoTop - 8 * s, s, 2 * s, "#263b37");
+      pixelRect(djX - 2 * s, torsoTop - 5 * s, 5 * s, s, "#8a3b3b");
+
+      pixelRect(djX - 7 * s, torsoTop - 16 * s, 15 * s, 2 * s, "#202434");
+      pixelRect(djX - 8 * s, torsoTop - 15 * s, 2 * s, 5 * s, "#202434");
+      pixelRect(djX + 7 * s, torsoTop - 15 * s, 2 * s, 5 * s, "#202434");
+      pixelRect(djX - 9 * s, torsoTop - 10 * s, 3 * s, 5 * s, "#202434");
+      pixelRect(djX + 7 * s, torsoTop - 10 * s, 3 * s, 5 * s, "#202434");
+      pixelRect(djX - 8 * s, torsoTop - 9 * s, s, 3 * s, dj.cup);
+      pixelRect(djX + 8 * s, torsoTop - 9 * s, s, 3 * s, dj.cup);
+    }
+
+    function drawDJArms(dj, djX, booth, now) {
+      const { s, cx, top } = booth;
+      const beat = beatInfo(now);
+      const torsoTop = djTorsoTop(booth, now);
+      const left = djX - 14 * s;
+      const right = left + 29 * s;
+      const outerX = dj.side < 0 ? left - s : right + s;
+      const innerX = dj.side < 0 ? right + s : left - s;
+
+      // outer arm scratches the record under the DJ
+      const scratch = reducedMotion ? 0 : Math.round(Math.sin(now / 90 + dj.phase) * 2) * s;
+      const elbowX = outerX + dj.side * 2 * s;
+      const elbowY = torsoTop + 9 * s;
+      const handX = djX + dj.side * 6 * s + scratch;
+      pixelLine(outerX, torsoTop + 2 * s, elbowX, elbowY, 3 * s, dj.shirt);
+      pixelLine(elbowX, elbowY, handX, top - 6 * s, 2 * s, dj.skin);
+      pixelRect(handX - s, top - 7 * s, 3 * s, 2 * s, dj.skin);
+
+      // inner arm: on the mixer, or up in the air every fourth bar
+      const raised = !reducedMotion && (celebrating(now) || (Math.floor(beat.index / 4) + dj.phase) % 4 === 0);
+      if (raised) {
+        const fistY = torsoTop - (beat.phase < .5 ? 14 : 12) * s;
+        pixelLine(innerX, torsoTop + 2 * s, innerX - dj.side * s, torsoTop - 3 * s, 3 * s, dj.shirt);
+        pixelLine(innerX - dj.side * s, torsoTop - 3 * s, innerX - dj.side * s, fistY, 2 * s, dj.skin);
+        pixelRect(innerX - dj.side * s - s, fistY - 2 * s, 3 * s, 3 * s, dj.skin);
+      } else {
+        const mixX = cx + dj.side * 3 * s;
+        pixelLine(innerX, torsoTop + 2 * s, innerX, torsoTop + 8 * s, 3 * s, dj.shirt);
+        pixelLine(innerX, torsoTop + 8 * s, mixX, top - 6 * s, 2 * s, dj.skin);
+        pixelRect(mixX - s, top - 7 * s, 3 * s, 2 * s, dj.skin);
+      }
+    }
+
+    function drawSpeaker(x, ground, s, pulse) {
+      pixelRect(x, ground - 32 * s, 13 * s, 32 * s, "#1a1c2c");
+      pixelRect(x + s, ground - 31 * s, 11 * s, 30 * s, "#232638");
+      pixelRect(x + 4 * s, ground - 28 * s, 5 * s, 5 * s, "#3a3f5c");
+      pixelRect(x + 5 * s, ground - 27 * s, 3 * s, 3 * s, "#14162a");
+      const grow = pulse ? s : 0;
+      pixelRect(x + 2 * s - grow, ground - 18 * s - grow, 9 * s + 2 * grow, 9 * s + 2 * grow, "#3a3f5c");
+      pixelRect(x + 4 * s, ground - 16 * s, 5 * s, 5 * s, "#14162a");
+      pixelRect(x + 6 * s, ground - 14 * s, s, s, pulse ? "#c79bff" : "#5b3a8c");
+    }
+
+    // The painting itself is a real <img> (painting.jpg) laid exactly over the
+    // frame, so it stays sharp instead of going through the pixelated canvas.
+    const paintingEl = document.querySelector("#painting");
+    let paintingBox = "";
+
+    function drawPainting(booth, ground) {
+      const { s } = booth;
+      // Hangs right under the clock's pendulum, as big as fits before it
+      // would reach the speakers (height) or Marcus / the banner (width).
+      const clock = clockLayout();
+      const cx = clock.cx;
+      const top = clock.pendulumBottom + 6 * s;
+      const bannerLeft = booth.cx - Math.floor((textWidth("FORZA BAJEN") + 8) * s / 2) - 2 * s;
+      const rightLimit = Math.min(booth.cx - 30 * s, bannerLeft) - 4 * s;
+      const maxWidth = 2 * (rightLimit - cx);
+      const speakerTop = booth.top - 12 * s;
+      const maxHeight = speakerTop - 4 * s - top;
+      const height = Math.max(20, Math.floor(Math.min(maxHeight, maxWidth * 1.25)));
+      const width = Math.floor(height * .8);
+      const left = cx - Math.floor(width / 2);
+
+      pixelRect(left - 3 * s, top - 3 * s, width + 6 * s, height + 6 * s, "#8a6a3a");
+      pixelRect(left - 2 * s, top - 2 * s, width + 4 * s, height + 4 * s, "#c9a15e");
+      pixelRect(left - s, top - s, width + 2 * s, height + 2 * s, "#5a3d2e");
+      pixelRect(left, top, width, height, "#1b2142");
+      pixelRect(cx - s, top - 6 * s, 2 * s, 3 * s, "#c9a15e");
+
+      // scene pixels -> CSS pixels
+      const scaleX = canvas.clientWidth / sceneWidth;
+      const scaleY = canvas.clientHeight / sceneHeight;
+      const box = `${left * scaleX}px,${top * scaleY}px,${width * scaleX}px,${height * scaleY}px`;
+      if (box !== paintingBox) {
+        paintingBox = box;
+        paintingEl.style.left = `${left * scaleX}px`;
+        paintingEl.style.top = `${top * scaleY}px`;
+        paintingEl.style.width = `${width * scaleX}px`;
+        paintingEl.style.height = `${height * scaleY}px`;
+        paintingEl.style.display = "block";
+      }
+    }
+
+    function drawBanner(booth, ground) {
+      const { s, cx } = booth;
+      const label = "FORZA BAJEN";
+      const tw = textWidth(label);
+      const bannerWidth = tw * s + 8 * s;
+      const bannerHeight = 11 * s;
+      const left = cx - Math.floor(bannerWidth / 2);
+      // DJ heads (with headphones) reach ground - 52s; keep the banner above them.
+      const top = ground - 69 * s;
+
+      pixelRect(left - 2 * s, top - s, bannerWidth + 4 * s, s, "#fff4dc");
+      pixelRect(left - 2 * s, top + bannerHeight, bannerWidth + 4 * s, s, "#fff4dc");
+      pixelRect(left, top, bannerWidth, bannerHeight, "#21864a");
+      pixelRect(left + s, top + s, bannerWidth - 2 * s, bannerHeight - 2 * s, "#18713d");
+      drawPixelText(label, left + 4 * s, top + 3 * s, s, "#fff4dc");
+    }
+
+    function drawBooth(booth, ground, now) {
+      const { s, cx, top, djXs } = booth;
+      const beat = beatInfo(now);
+      const left = cx - 42 * s;
+      const width = 84 * s;
+      const pulse = !reducedMotion && beat.phase < .18;
+
+      drawSpeaker(left - 15 * s, ground, s, pulse);
+      drawSpeaker(left + width + 2 * s, ground, s, pulse);
+
+      // turntables and mixer on top
+      djXs.forEach((djX, index) => {
+        pixelRect(djX - 9 * s, top - 4 * s, 18 * s, 3 * s, "#3a3f5c");
+        pixelRect(djX - 7 * s, top - 5 * s, 14 * s, 2 * s, "#0c0d16");
+        pixelRect(djX - s, top - 5 * s, 2 * s, s, index ? "#8fd6ff" : "#e0607e");
+        const spin = reducedMotion ? 0 : Math.floor(now / 70) % 14;
+        pixelRect(djX - 7 * s + spin * s, top - 5 * s, s, s, "#6d6f8a");
+      });
+      pixelRect(cx - 6 * s, top - 4 * s, 12 * s, 3 * s, "#3a3f5c");
+      for (let led = 0; led < 4; led += 1) {
+        const on = (beat.index + led) % 4 < 2;
+        pixelRect(cx - 4 * s + led * 2 * s, top - 3 * s, s, s, on ? PALETTE[led] : "#232638");
+      }
+
+      // desk
+      pixelRect(left - 2 * s, top - 2 * s, width + 4 * s, 3 * s, "#2b2f45");
+      pixelRect(left - 2 * s, top - 2 * s, width + 4 * s, s, "#4a5070");
+      pixelRect(left, top + s, width, 19 * s, "#14162a");
+      pixelRect(left, top + s, width, s, "#c79bff");
+
+      // equalizer on the front
+      const bars = 16;
+      const barW = 3 * s;
+      const eqLeft = cx - Math.floor(bars * 4 * s / 2) + s;
+      for (let bar = 0; bar < bars; bar += 1) {
+        const value = Math.sin(beat.index * 7.13 + bar * 3.7) * 43758.5453;
+        const random = value - Math.floor(value);
+        const shape = 1 - Math.abs(bar - bars / 2) / bars;
+        const decay = reducedMotion ? .5 : 1 - beat.phase * .6;
+        const level = Math.max(1, Math.round((3 + random * 9) * shape * decay));
+        for (let step = 0; step < level; step += 1) {
+          const color = step > 8 ? "#e0607e" : step > 5 ? "#ffd078" : "#b8d68b";
+          pixelRect(eqLeft + bar * 4 * s, ground - 4 * s - step * s, barW, s - (s > 1 ? 1 : 0), color);
+        }
+      }
+    }
+
+    function drawLasers(booth, now) {
+      const { s, cx, top } = booth;
+      const beat = beatInfo(now);
+      const party = celebrating(now);
+      const colors = party
+        ? ["#39ff88", "#ff3b6b", "#b06bff", "#ffd23b", "#3bd5ff", "#ff8a3b"]
+        : ["#39ff88", "#ff3b6b", "#b06bff"];
+      // Two emitters on the desk; at midnight two more on top of the speakers.
+      const emitters = [
+        { x: cx - 38 * s, y: top - 3 * s, box: true },
+        { x: cx + 38 * s, y: top - 3 * s, box: true }
+      ];
+      if (party) {
+        // on the speakers' front tweeters (the right speaker's top holds the salt platter)
+        emitters.push({ x: cx - 51 * s, y: top - 6 * s, box: true });
+        emitters.push({ x: cx + 51 * s, y: top - 6 * s, box: true });
+      }
+      const beams = party ? 14 : 6;
+      const spread = party ? .16 : .26;
+      const length = Math.max(sceneWidth, sceneHeight) * 1.3;
+      const flash = reducedMotion ? .35 : beat.phase < .25 ? .6 : .32;
+
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      context.lineCap = "square";
+      emitters.forEach(({ x: ex, y: ey }, i) => {
+        const speed = party ? 700 : 1300;
+        const sweep = reducedMotion ? 0 : Math.sin(now / speed + i * 2.1) * (party ? .9 : .6);
+        for (let k = 0; k < beams; k += 1) {
+          const angle = -Math.PI / 2 + (k - (beams - 1) / 2) * spread + sweep * (i % 2 ? -1 : 1);
+          const x1 = ex + Math.cos(angle) * length;
+          const y1 = ey + Math.sin(angle) * length;
+          const color = party
+            ? colors[(k + i + Math.floor(beat.index / 2)) % colors.length]
+            : colors[(Math.floor(beat.index / 8) + i) % colors.length];
+          context.strokeStyle = color;
+          context.globalAlpha = flash * .22;
+          context.lineWidth = 3 * s;
+          context.beginPath();
+          context.moveTo(ex, ey);
+          context.lineTo(x1, y1);
+          context.stroke();
+          context.globalAlpha = flash;
+          context.lineWidth = Math.max(1, Math.floor(s / 2));
+          context.stroke();
+        }
+      });
+      context.restore();
+
+      emitters.forEach(({ x: ex, y: ey }) => {
+        pixelRect(ex - 3 * s, ey - s, 6 * s, 3 * s, "#3a3f5c");
+        pixelRect(ex - s, ey - 2 * s, 2 * s, s, "#e8ecff");
+      });
+    }
+
+    function drawSaltPlatter(booth, ground) {
+      const { s, cx } = booth;
+      // sits on top of the right speaker (speaker spans cx+44s .. cx+57s, top at ground-32s)
+      const left = cx + 43 * s;
+      const top = ground - 32 * s;
+      const width = 15 * s;
+
+      pixelRect(left, top - 2 * s, width, 2 * s, "#9aa4c8");
+      pixelRect(left + s, top - 2 * s, width - 2 * s, s, "#e8ecff");
+      pixelRect(left, top - s, width, s, "#6d7499");
+      pixelRect(left + 2 * s, top - 2 * s, 2 * s, s, "#ffffff");
+
+      // a small mountain of salt
+      const peak = left + Math.floor(width / 2);
+      const rows = [9, 7, 5, 3, 1];
+      rows.forEach((rowWidth, row) => {
+        pixelRect(peak - Math.floor(rowWidth / 2) * s, top - (3 + row) * s, rowWidth * s, s, row % 2 ? "#f4f4f4" : "#ffffff");
+      });
+      pixelRect(peak - 3 * s, top - 3 * s, s, s, "#d9dbe6");
+      pixelRect(peak + s, top - 5 * s, s, s, "#d9dbe6");
+      pixelRect(peak + 5 * s, top - 3 * s, s, s, "#ffffff");
+    }
+
+    function drawPlatter(booth, ground) {
+      const { s, cx } = booth;
+      const left = cx + 60 * s;
+      const top = ground - 13 * s;
+
+      // little side table
+      pixelRect(left, top, 18 * s, 2 * s, "#5a3d2e");
+      pixelRect(left + 8 * s, top + 2 * s, 2 * s, 11 * s, "#3a2b22");
+      pixelRect(left + 4 * s, ground - s, 10 * s, s, "#3a2b22");
+
+      // silver platter
+      pixelRect(left - s, top - 2 * s, 20 * s, 2 * s, "#9aa4c8");
+      pixelRect(left, top - 2 * s, 18 * s, s, "#e8ecff");
+      pixelRect(left - s, top - s, 20 * s, s, "#6d7499");
+      pixelRect(left + 2 * s, top - 2 * s, 2 * s, s, "#ffffff");
+
+      // powder lines, a rolled bill and a card
+      pixelRect(left + 2 * s, top - 3 * s, 5 * s, s, "#ffffff");
+      pixelRect(left + 2 * s, top - 4 * s, 4 * s, s, "#f2f2f2");
+      pixelRect(left + 8 * s, top - 3 * s, 4 * s, s, "#ffffff");
+      pixelRect(left + 13 * s, top - 3 * s, 4 * s, s, "#6fa86a");
+      pixelRect(left + 13 * s, top - 3 * s, s, s, "#a7d39f");
+      pixelRect(left + 9 * s, top - 4 * s, 3 * s, s, "#ffd078");
+    }
+
+    function drawGlass(x, y, s, tilted) {
+      if (tilted) {
+        pixelRect(x, y, 3 * s, 2 * s, "rgb(232 236 255 / 75%)");
+        pixelRect(x, y + s, 2 * s, s, "#f3c76a");
+        pixelRect(x + 3 * s, y + s, s, s, "#e8ecff");
+        return;
+      }
+      pixelRect(x, y, 2 * s, 3 * s, "rgb(232 236 255 / 75%)");
+      pixelRect(x, y + s, 2 * s, 2 * s, "#f3c76a");
+      pixelRect(x, y + s, s, s, "#fff0c2");
+      pixelRect(x + Math.floor(s / 2), y + 3 * s, s, s, "#e8ecff");
+    }
+
+    function drawDancer(dancer, ground, now) {
+      const s = crowdScale();
+      const floorDepth = sceneHeight - ground;
+      const foot = ground + 6 * s + Math.round(dancer.yf * Math.max(0, floorDepth * .72 - 6 * s));
+      const baseX = Math.floor(sceneWidth * dancer.xf);
+      const still = reducedMotion;
+      const party = celebrating(now);
+
+      // The dancer's own clock, counted in their beats.
+      const t = still ? 0 : now / BEAT_MS * dancer.tempo + dancer.offset;
+      const b = Math.floor(t);
+      const hit = t - b < .3;
+      const step = b % 2;
+      const move = dancer.moves[Math.floor(t / dancer.bars) % dancer.moves.length];
+
+      let dx = 0;
+      let jump = 0;
+      let dip = 0;
+      let back = false;
+      let legL = 0;
+      let legR = 0;
+      let left = "down";
+      let right = "down";
+      let liftL = 0;
+      let liftR = 0;
+      let headDx = 0;
+      let headDy = 0;
+      const half = t * 2 - Math.floor(t * 2) < .5;
+      switch (move) {
+        case "robot": {
+          const poses = [["robotUp", "robotDown"], ["robotDown", "robotUp"], ["out", "robotUp"], ["robotUp", "out"]];
+          [left, right] = poses[b % 4];
+          headDx = (b % 4 < 2 ? 1 : -1) * Math.floor(s / 2);
+          break;
+        }
+        case "disco":
+          left = step ? "diagUp" : "diagDown";
+          dx = step ? s : 0;
+          legR = step ? s : 0;
+          break;
+        case "headbang":
+          headDy = hit ? 2 * s : 0;
+          dip = hit ? s : 0;
+          left = "bent";
+          right = "bent";
+          break;
+        case "twist":
+          dx = (step ? 1 : -1) * s;
+          legL = (step ? 1 : -1) * s;
+          legR = (step ? 1 : -1) * s;
+          left = "bent";
+          right = "out";
+          dip = s;
+          break;
+        case "sprinkler":
+          left = "behindHead";
+          right = half ? "out" : "diagDown";
+          legR = step ? s : 0;
+          break;
+        case "floss":
+          dx = (step ? -1 : 1) * s;
+          left = step ? "diagDown" : "down";
+          right = step ? "down" : "diagDown";
+          break;
+        case "runningman":
+          liftL = step ? 3 * s : 0;
+          liftR = step ? 0 : 3 * s;
+          left = step ? "bent" : "down";
+          right = step ? "down" : "bent";
+          break;
+        case "wave":
+          left = half ? "diagUp" : "diagDown";
+          right = half ? "diagDown" : "diagUp";
+          dip = half ? 0 : s;
+          break;
+        case "arms":
+          left = step ? "up" : "out";
+          right = step ? "out" : "up";
+          dip = hit ? s : 0;
+          break;
+        case "sway":
+          dx = (step ? 1 : -1) * s;
+          left = "out";
+          right = "out";
+          legL = step ? -s : 0;
+          legR = step ? 0 : s;
+          break;
+        case "jump":
+          jump = hit ? (party ? 4 : 2) * s : 0;
+          left = "up";
+          right = "up";
+          break;
+        case "shuffle":
+          dx = Math.round(Math.sin(t * Math.PI / 2) * 2) * s;
+          legL = step ? -s : s;
+          legR = step ? s : -s;
+          left = "bent";
+          right = "bent";
+          break;
+        case "pump":
+          left = hit ? "up" : "bent";
+          dip = hit ? 0 : s;
+          break;
+        case "bounce":
+          dip = hit ? s : 0;
+          left = "bent";
+          right = "bent";
+          break;
+        case "spin":
+          back = b % 4 === 2;
+          left = "out";
+          right = "out";
+          dx = back ? 0 : (step ? s : -s);
+          break;
+      }
+      if (still) {
+        dx = 0;
+        jump = 0;
+        dip = 0;
+        back = false;
+        liftL = 0;
+        liftR = 0;
+        headDx = 0;
+        headDy = 0;
+      }
+
+      // The HUSS guy shadow-boxes: fast jabs on every half beat, guard up.
+      const boxing = dancer.huss && hussElapsed >= 0;
+      if (boxing) {
+        const jab = Math.floor(now / (BEAT_MS / 2)) % 2;
+        left = jab ? "punch" : "guard";
+        right = jab ? "guard" : "punch";
+        dx = (Math.floor(now / BEAT_MS) % 2 ? 1 : -1) * s;
+        dip = Math.floor(now / (BEAT_MS / 2)) % 2 ? s : 0;
+        jump = 0;
+        back = false;
+        liftL = 0;
+        liftR = 0;
+        headDx = jab ? s : -s;
+        headDy = 0;
+      }
+
+      // After midnight one hand holds champagne: sip now and then, toast mid-bar.
+      if (party && !boxing) {
+        const pose = b % dancer.sipEvery === 0 ? "drink" : b % 8 === 4 ? "toast" : "hold";
+        if (dancer.glassHand < 0) left = pose;
+        else right = pose;
+      }
+
+      const x = baseX + dx;
+      const y = foot - jump;
+      const body = y + dip;
+
+      // legs (bare under dresses and shorts), a lifted knee shortens a leg
+      const legColor = dancer.outfit === "pants" ? dancer.pants : dancer.skin;
+      pixelRect(x + 2 * s + legL, y - 8 * s, 2 * s, 7 * s - liftL, legColor);
+      pixelRect(x + 6 * s + legR, y - 8 * s, 2 * s, 7 * s - liftR, legColor);
+      pixelRect(x + s + legL, y - s - liftL, 3 * s, s, "#1b1b24");
+      pixelRect(x + 6 * s + legR, y - s - liftR, 3 * s, s, "#1b1b24");
+      if (dancer.outfit === "shorts") {
+        pixelRect(x + s, y - 9 * s, 8 * s, 4 * s, dancer.pants);
+      }
+      pixelRect(x + s, body - 16 * s, 8 * s, 9 * s, dancer.shirt);
+      if (dancer.outfit === "dress") {
+        pixelRect(x, body - 8 * s, 10 * s, Math.max(s, y - 4 * s - (body - 8 * s)), dancer.shirt);
+        pixelRect(x, body - 8 * s, 10 * s, s, dancer.pants);
+      }
+
+      // head, hair and face (headbangers and robots move the head on its own)
+      const hx = x + headDx;
+      const hb = body + headDy;
+      pixelRect(x + 3 * s, body - 17 * s, 4 * s, s, dancer.skin);
+      if (dancer.hairStyle === "long") {
+        pixelRect(hx + s, hb - 23 * s, s, 7 * s, dancer.hair);
+        pixelRect(hx + 8 * s, hb - 23 * s, s, 7 * s, dancer.hair);
+      }
+      pixelRect(hx + 2 * s, hb - 23 * s, 6 * s, 6 * s, back ? dancer.hair : dancer.skin);
+      pixelRect(hx + 2 * s, hb - 24 * s, 6 * s, 2 * s, dancer.hair);
+      if (dancer.hairStyle === "bun" && !dancer.hat) {
+        pixelRect(hx + 4 * s, hb - 26 * s, 2 * s, 2 * s, dancer.hair);
+      }
+      if (dancer.hairStyle === "mohawk" && !dancer.hat) {
+        pixelRect(hx + 4 * s, hb - 27 * s, 2 * s, 3 * s, dancer.hat || "#e0607e");
+      }
+      if (!back) {
+        pixelRect(hx + 2 * s, hb - 22 * s, s, 2 * s, dancer.hair);
+        if (dancer.shades) {
+          pixelRect(hx + 2 * s, hb - 21 * s, 6 * s, s, "#111118");
+          pixelRect(hx + 3 * s, hb - 21 * s, s, s, "#3a3f5c");
+        } else {
+          pixelRect(hx + 3 * s, hb - 21 * s, s, s, "#263b37");
+          pixelRect(hx + 6 * s, hb - 21 * s, s, s, "#263b37");
+        }
+        if (party) pixelRect(hx + 4 * s, hb - 19 * s, 2 * s, s, "#8a3b3b");
+      }
+
+      const arm = (side, pose) => {
+        const ax = side < 0 ? x - s : x + 9 * s;
+        const handX = side < 0 ? ax - s : ax + s;
+        switch (pose) {
+          case "up":
+            pixelRect(ax, body - 22 * s, 2 * s, 8 * s, dancer.skin);
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            break;
+          case "out":
+            pixelRect(side < 0 ? ax - s : ax, body - 16 * s, 3 * s, 2 * s, dancer.skin);
+            pixelRect(side < 0 ? ax - 2 * s : ax + 3 * s, body - 18 * s, s, 2 * s, dancer.skin);
+            break;
+          case "bent":
+            pixelRect(ax, body - 16 * s, 2 * s, 3 * s, dancer.shirt);
+            pixelRect(handX, body - 19 * s, 2 * s, 4 * s, dancer.skin);
+            break;
+          case "hold":
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelRect(ax, body - 14 * s, 2 * s, 3 * s, dancer.skin);
+            drawGlass(handX, body - 15 * s, s, false);
+            break;
+          case "drink":
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelRect(side < 0 ? ax + s : ax - s, body - 19 * s, 2 * s, 4 * s, dancer.skin);
+            drawGlass(side < 0 ? x + 2 * s : x + 5 * s, body - 20 * s, s, true);
+            break;
+          case "toast":
+            pixelRect(ax, body - 22 * s, 2 * s, 8 * s, dancer.skin);
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            drawGlass(ax, body - 26 * s, s, false);
+            break;
+          case "diagUp":
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelLine(ax + s, body - 16 * s, ax + side * 4 * s + s, body - 24 * s, 2 * s, dancer.skin);
+            break;
+          case "diagDown":
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelLine(ax + s, body - 14 * s, ax + side * 4 * s + s, body - 9 * s, 2 * s, dancer.skin);
+            break;
+          case "behindHead":
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelRect(ax, body - 22 * s, 2 * s, 6 * s, dancer.skin);
+            pixelRect(side < 0 ? ax + s : ax - s, body - 24 * s, 2 * s, 2 * s, dancer.skin);
+            break;
+          case "punch":
+            pixelRect(side < 0 ? ax - 4 * s : ax, body - 17 * s, 6 * s, 2 * s, dancer.skin);
+            pixelRect(side < 0 ? ax - 6 * s : ax + 5 * s, body - 18 * s, 3 * s, 3 * s, "#d34b45");
+            break;
+          case "guard":
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelRect(side < 0 ? ax + s : ax - s, body - 21 * s, 2 * s, 5 * s, dancer.skin);
+            pixelRect(side < 0 ? ax + s : ax - 2 * s, body - 23 * s, 3 * s, 3 * s, "#d34b45");
+            break;
+          case "robotUp":
+            pixelRect(side < 0 ? ax - 2 * s : ax, body - 16 * s, 4 * s, 2 * s, dancer.shirt);
+            pixelRect(side < 0 ? ax - 2 * s : ax + 2 * s, body - 21 * s, 2 * s, 5 * s, dancer.skin);
+            break;
+          case "robotDown":
+            pixelRect(side < 0 ? ax - 2 * s : ax, body - 16 * s, 4 * s, 2 * s, dancer.shirt);
+            pixelRect(side < 0 ? ax - 2 * s : ax + 2 * s, body - 14 * s, 2 * s, 5 * s, dancer.skin);
+            break;
+          default:
+            pixelRect(ax, body - 16 * s, 2 * s, 2 * s, dancer.shirt);
+            pixelRect(ax, body - 14 * s, 2 * s, 6 * s, dancer.skin);
+        }
+      };
+      arm(-1, left);
+      arm(1, right);
+
+      if (dancer.hat) {
+        pixelRect(hx + 3 * s, hb - 26 * s, 4 * s, 2 * s, dancer.hat);
+        pixelRect(hx + 4 * s, hb - 28 * s, 2 * s, 2 * s, dancer.hat);
+        pixelRect(hx + 4 * s, hb - 29 * s, 2 * s, s, "#fff4dc");
+      }
+      if (boxing) dancer.headTop = { x: hx + 5 * s, y: hb - 25 * s };
+    }
+
+    // ---------- food delivery ----------
+    // Once an hour a delivery rider in pink brings food, puts the bag down
+    // and leaves; the bag stays for 10 minutes. ?food=1 (or the F key)
+    // brings him 3 seconds after load.
+    const FOOD_INTERVAL = 60 * 60 * 1000;
+    const FOOD_LENGTH = 16000;
+    const FOOD_BAG_STAYS = 10 * 60 * 1000;
+    let nextFoodAt = Date.now() + (new URLSearchParams(location.search).has("food") ? 3000 : FOOD_INTERVAL);
+    let foodStartedAt = 0;
+    let foodDroppedAt = 0;
+    const FOOD_PINK = "#d70f64";
+
+    function drawFoodBag(x, y, s) {
+      pixelRect(x, y - 5 * s, 6 * s, 5 * s, FOOD_PINK);
+      pixelRect(x, y - 5 * s, 6 * s, s, "#f04a8c");
+      pixelRect(x + 2 * s, y - 7 * s, 2 * s, s, "#f2eee0");
+      pixelRect(x + s, y - 6 * s, s, s, "#f2eee0");
+      pixelRect(x + 4 * s, y - 6 * s, s, s, "#f2eee0");
+      pixelRect(x + 2 * s, y - 3 * s, 2 * s, s, "#ffffff");
+    }
+
+    function drawRider(ground, now, elapsed) {
+      const s = crowdScale();
+      const tp = Math.max(1, Math.floor(s * .6));
+      const y = ground + Math.round((sceneHeight - ground) * .62);
+      const stopX = Math.floor(sceneWidth * .19);
+      const startX = -22 * s;
+      const W = 16;
+      let x = stopX;
+      let walking = false;
+      let liftBag = false;
+      let carrying = true;
+      if (elapsed < 5000) {
+        x = startX + (stopX - startX) * (elapsed / 5000);
+        walking = true;
+      } else if (elapsed < 8000) {
+        liftBag = true;
+      } else if (elapsed < 9000) {
+        carrying = false;
+      } else {
+        carrying = false;
+        x = stopX + (startX - stopX) * ((elapsed - 9000) / 7000);
+        walking = true;
+      }
+      x = Math.round(x);
+      const step = walking ? Math.floor(now / 200) % 2 : 0;
+      const skin = "#d9a074";
+
+      // delivery box on his back, sticking up behind the head
+      pixelRect(x + s, y - 34 * s, (W - 2) * s, 10 * s, "#b80c55");
+      pixelRect(x + s, y - 34 * s, (W - 2) * s, s, "#f04a8c");
+
+      // legs and sneakers
+      pixelRect(x + 4 * s - step * s, y - 9 * s, 3 * s, 8 * s, "#2a2a35");
+      pixelRect(x + 9 * s + step * s, y - 9 * s, 3 * s, 8 * s, "#2a2a35");
+      pixelRect(x + 3 * s - step * s, y - s, 5 * s, s, "#f2eee0");
+      pixelRect(x + 8 * s + step * s, y - s, 5 * s, s, "#f2eee0");
+
+      // pink jacket with the name across the chest
+      pixelRect(x, y - 26 * s, W * s, 17 * s, FOOD_PINK);
+      pixelRect(x, y - 26 * s, W * s, s, "#f04a8c");
+      pixelRect(x + 8 * s, y - 18 * s, Math.max(1, Math.floor(s / 2)), 9 * s, "#a00b4a");
+      const name = "FOODORA";
+      const nameWidth = textWidth(name) * tp;
+      drawPixelText(name, x + Math.floor((W * s - nameWidth) / 2), y - 23 * s, tp, "#ffffff");
+
+      // head and helmet
+      pixelRect(x + 5 * s, y - 32 * s, 6 * s, 6 * s, skin);
+      pixelRect(x + 4 * s, y - 36 * s, 8 * s, 3 * s, FOOD_PINK);
+      pixelRect(x + 5 * s, y - 37 * s, 6 * s, s, FOOD_PINK);
+      pixelRect(x + 7 * s, y - 37 * s, 2 * s, 4 * s, "#ffffff");
+      pixelRect(x + 4 * s, y - 33 * s, 8 * s, s, "#202434");
+      pixelRect(x + 4 * s, y - 32 * s, s, 4 * s, "#202434");
+      pixelRect(x + 11 * s, y - 32 * s, s, 4 * s, "#202434");
+      pixelRect(x + 6 * s, y - 30 * s, s, s, "#263b37");
+      pixelRect(x + 9 * s, y - 30 * s, s, s, "#263b37");
+      pixelRect(x + 7 * s, y - 28 * s, 2 * s, s, "#8a3b3b");
+
+      // left arm swings; right arm carries the bag, lifts it, then waves
+      pixelRect(x - 2 * s, y - 26 * s + step * s, 2 * s, 9 * s, FOOD_PINK);
+      pixelRect(x - 2 * s, y - 17 * s + step * s, 2 * s, 2 * s, skin);
+      if (liftBag) {
+        pixelRect(x + W * s, y - 34 * s, 2 * s, 9 * s, FOOD_PINK);
+        pixelRect(x + W * s, y - 36 * s, 2 * s, 2 * s, skin);
+        drawFoodBag(x + W * s - 2 * s, y - 36 * s, s);
+      } else if (carrying) {
+        pixelRect(x + W * s, y - 26 * s, 2 * s, 9 * s, FOOD_PINK);
+        pixelRect(x + W * s, y - 17 * s, 2 * s, 2 * s, skin);
+        drawFoodBag(x + W * s - s, y - 10 * s, s);
+      } else {
+        pixelRect(x + W * s, y - 26 * s, 2 * s, 9 * s, FOOD_PINK);
+        pixelRect(x + W * s, y - 17 * s, 2 * s, 2 * s, skin);
+      }
+    }
+
+    function updateFood(ground, now) {
+      const s = crowdScale();
+      const bagX = Math.floor(sceneWidth * .19) + 18 * s;
+      const bagY = ground + Math.round((sceneHeight - ground) * .62);
+      if (foodDroppedAt && now - foodDroppedAt < FOOD_BAG_STAYS) drawFoodBag(bagX, bagY, s);
+      if (reducedMotion) return;
+      if (!foodStartedAt && now >= nextFoodAt) foodStartedAt = nextFoodAt;
+      if (!foodStartedAt) return;
+      const elapsed = now - foodStartedAt;
+      if (elapsed >= 8000 && foodDroppedAt < foodStartedAt) foodDroppedAt = foodStartedAt + 8000;
+      if (elapsed < FOOD_LENGTH) {
+        drawRider(ground, now, elapsed);
+      } else {
+        nextFoodAt = foodStartedAt + FOOD_INTERVAL;
+        foodStartedAt = 0;
+      }
+    }
+
+    // ---------- HUSS ----------
+    // Every 3 minutes the HUSS guy shadow-boxes and shouts. ?huss=1 starts
+    // it 3 seconds after load.
+    const HUSS_INTERVAL = 3 * 60 * 1000;
+    const HUSS_LENGTH = 8000;
+    let nextHussAt = Date.now() + (new URLSearchParams(location.search).has("huss") ? 3000 : HUSS_INTERVAL);
+    let hussStartedAt = 0;
+    let hussElapsed = -1;
+
+    function updateHuss(now) {
+      hussElapsed = -1;
+      if (reducedMotion) return;
+      if (!hussStartedAt && now >= nextHussAt) hussStartedAt = nextHussAt;
+      if (!hussStartedAt) return;
+      const elapsed = now - hussStartedAt;
+      if (elapsed < HUSS_LENGTH) {
+        hussElapsed = elapsed;
+      } else {
+        nextHussAt = hussStartedAt + HUSS_INTERVAL;
+        hussStartedAt = 0;
+      }
+    }
+
+    function drawHussBubble() {
+      if (hussElapsed < 0) return;
+      const guy = dancers.find((d) => d.huss);
+      if (!guy || !guy.headTop) return;
+      const s = crowdScale();
+      const tp = Math.max(1, s - 1);
+      // one more HUSS every 0.6 s, the full line stays up, then it repeats
+      const words = Math.min(3, 1 + Math.floor((hussElapsed % 4000) / 600));
+      const text = Array(words).fill("HUSS").join(" ");
+      const full = textWidth("HUSS HUSS HUSS") * tp;
+      const pad = 3 * tp;
+      const width = full + pad * 2;
+      const height = 5 * tp + pad * 2;
+      const left = Math.max(2, Math.min(sceneWidth - width - 2, guy.headTop.x - Math.floor(width / 2)));
+      const top = guy.headTop.y - height - 5 * s;
+
+      pixelRect(left - tp, top - tp, width + 2 * tp, height + 2 * tp, "#14162a");
+      pixelRect(left, top, width, height, "#fff4dc");
+      const tailX = Math.max(left + pad, Math.min(left + width - pad, guy.headTop.x));
+      pixelRect(tailX - tp, top + height, 3 * tp, tp, "#fff4dc");
+      pixelRect(tailX, top + height + tp, tp, 2 * tp, "#fff4dc");
+      drawPixelText(text, left + pad, top + pad, tp, "#d34b45");
+    }
+
+    // ---------- Arvid ----------
+    // Every 5 minutes Arvid wanders in in his bathrobe with a beer, turns
+    // around, flashes the room and wanders off again. ?arvid=1 brings him
+    // in after 3 seconds.
+    const ARVID_INTERVAL = 5 * 60 * 1000;
+    const ARVID_LENGTH = 16000;
+    let nextArvidAt = Date.now() + (new URLSearchParams(location.search).has("arvid") ? 3000 : ARVID_INTERVAL);
+    let arvidStartedAt = 0;
+
+    function drawBeer(x, y, s) {
+      pixelRect(x, y, 2 * s, 5 * s, "#7a4a1e");
+      pixelRect(x, y + 2 * s, 2 * s, 2 * s, "#f2eee0");
+      pixelRect(x + Math.floor(s / 2), y - 2 * s, s, 2 * s, "#7a4a1e");
+      pixelRect(x + Math.floor(s / 2), y - 3 * s, s, s, "#ffd078");
+    }
+
+    function drawArvid(ground, now, elapsed) {
+      const s = crowdScale();
+      const tp = Math.max(1, s - 1);
+      const y = ground + Math.round((sceneHeight - ground) * .55);
+      const stopX = Math.floor(sceneWidth * .12);
+      const startX = -20 * s;
+      const W = 14;
+      let x = stopX;
+      let walking = false;
+      let back = false;
+      let flashing = false;
+      let cheers = false;
+      if (elapsed < 4000) {
+        x = startX + (stopX - startX) * (elapsed / 4000);
+        walking = true;
+      } else if (elapsed < 5000) {
+        cheers = true;
+      } else if (elapsed < 5500) {
+        back = true;
+      } else if (elapsed < 10000) {
+        back = true;
+        flashing = true;
+      } else if (elapsed < 11000) {
+        back = true;
+      } else if (elapsed < 12000) {
+        cheers = true;
+      } else {
+        x = stopX + (startX - stopX) * ((elapsed - 12000) / 4000);
+        walking = true;
+      }
+      x = Math.round(x);
+      const step = walking ? Math.floor(now / 220) % 2 : 0;
+      const wiggle = flashing ? (Math.floor(now / 180) % 2 ? s : -s) : 0;
+      const robe = "#2f5fa8";
+      const robeDark = "#234a85";
+      const trim = "#f2eee0";
+      const skin = "#f1caa4";
+      const hair = "#c98a3e";
+
+      // bare legs and slippers
+      pixelRect(x + 3 * s - step * s, y - 9 * s, 3 * s, 8 * s, skin);
+      pixelRect(x + 8 * s + step * s, y - 9 * s, 3 * s, 8 * s, skin);
+      pixelRect(x + 2 * s - step * s, y - s, 5 * s, s, "#c7cfe8");
+      pixelRect(x + 7 * s + step * s, y - s, 5 * s, s, "#c7cfe8");
+
+      if (!back) {
+        pixelRect(x, y - 26 * s, W * s, 18 * s, robe);
+        pixelRect(x + 5 * s, y - 26 * s, 4 * s, 5 * s, skin);
+        pixelRect(x + 4 * s, y - 26 * s, s, 8 * s, trim);
+        pixelRect(x + 9 * s, y - 26 * s, s, 8 * s, trim);
+        pixelRect(x + 7 * s, y - 18 * s, s, 10 * s, robeDark);
+        pixelRect(x, y - 17 * s, W * s, s, trim);
+        pixelRect(x + 2 * s, y - 16 * s, s, 3 * s, trim);
+        pixelRect(x, y - 9 * s, W * s, s, robeDark);
+        // head
+        pixelRect(x + 4 * s, y - 33 * s, 6 * s, 7 * s, skin);
+        pixelRect(x + 3 * s, y - 34 * s, 8 * s, 2 * s, hair);
+        pixelRect(x + 3 * s, y - 35 * s, 2 * s, s, hair);
+        pixelRect(x + 8 * s, y - 35 * s, 2 * s, s, hair);
+        pixelRect(x + 5 * s, y - 30 * s, s, s, "#263b37");
+        pixelRect(x + 8 * s, y - 30 * s, s, s, "#263b37");
+        pixelRect(x + 6 * s, y - 28 * s, 3 * s, s, "#8a3b3b");
+        pixelRect(x + 4 * s, y - 28 * s, s, s, "#e0a090");
+        pixelRect(x + 9 * s, y - 28 * s, s, s, "#e0a090");
+        // left arm down
+        pixelRect(x - 2 * s, y - 26 * s, 2 * s, 9 * s, robe);
+        pixelRect(x - 2 * s, y - 17 * s, 2 * s, 2 * s, skin);
+        // right arm with the beer, raised when he says cheers
+        if (cheers) {
+          pixelRect(x + W * s, y - 33 * s, 2 * s, 8 * s, robe);
+          pixelRect(x + W * s, y - 35 * s, 2 * s, 2 * s, skin);
+          drawBeer(x + W * s, y - 40 * s, s);
+        } else {
+          pixelRect(x + W * s, y - 26 * s, 2 * s, 8 * s, robe);
+          pixelRect(x + W * s, y - 18 * s, 2 * s, 2 * s, skin);
+          drawBeer(x + W * s, y - 22 * s, s);
+        }
+        return;
+      }
+
+      // seen from behind: the name across the back
+      const robeBottom = flashing ? y - 15 * s : y - 8 * s;
+      pixelRect(x, y - 26 * s, W * s, robeBottom - (y - 26 * s), robe);
+      const name = "ARVID";
+      const nameWidth = textWidth(name) * tp;
+      drawPixelText(name, x + Math.floor((W * s - nameWidth) / 2), y - 24 * s, tp, "#ffd078");
+      pixelRect(x, y - 17 * s, W * s, s, trim);
+      if (flashing) {
+        // robe hitched up, bare butt wiggling
+        pixelRect(x - s, y - 16 * s, (W + 2) * s, 2 * s, robeDark);
+        const bx = x + 2 * s + wiggle;
+        pixelRect(bx + s, y - 14 * s, 4 * s, 6 * s, "#f4b8a4");
+        pixelRect(bx + 5 * s, y - 14 * s, 4 * s, 6 * s, "#f4b8a4");
+        pixelRect(bx, y - 13 * s, s, 4 * s, "#f4b8a4");
+        pixelRect(bx + 9 * s, y - 13 * s, s, 4 * s, "#f4b8a4");
+        pixelRect(bx + 5 * s - Math.max(1, Math.floor(s / 3)), y - 14 * s, Math.max(1, Math.floor(s / 2)), 5 * s, "#c8877a");
+        pixelRect(bx + s, y - 9 * s, 8 * s, s, "#e09a88");
+        pixelRect(bx + 2 * s, y - 13 * s, s, s, "#ffd6c8");
+        pixelRect(bx + 6 * s, y - 13 * s, s, s, "#ffd6c8");
+      } else {
+        pixelRect(x, y - 9 * s, W * s, s, robeDark);
+      }
+      // back of the head
+      pixelRect(x + 4 * s, y - 33 * s, 6 * s, 7 * s, hair);
+      pixelRect(x + 3 * s, y - 34 * s, 8 * s, 2 * s, hair);
+      pixelRect(x + 3 * s, y - 30 * s, s, 2 * s, skin);
+      pixelRect(x + 10 * s, y - 30 * s, s, 2 * s, skin);
+      // arms: holding the robe up while flashing, beer in the right hand
+      const handY = flashing ? y - 16 * s : y - 17 * s;
+      pixelRect(x - 2 * s, y - 26 * s, 2 * s, handY - (y - 26 * s), robe);
+      pixelRect(x - 2 * s, handY, 2 * s, 2 * s, skin);
+      pixelRect(x + W * s, y - 26 * s, 2 * s, handY - (y - 26 * s), robe);
+      pixelRect(x + W * s, handY, 2 * s, 2 * s, skin);
+      drawBeer(x + W * s, handY - 4 * s, s);
+    }
+
+    function updateArvid(ground, now) {
+      if (reducedMotion) return;
+      // Start at the scheduled moment, not at the first frame we happen to
+      // draw (a throttled or background tab would otherwise shift him).
+      if (!arvidStartedAt && now >= nextArvidAt) arvidStartedAt = nextArvidAt;
+      if (!arvidStartedAt) return;
+      const elapsed = now - arvidStartedAt;
+      if (elapsed < ARVID_LENGTH) {
+        drawArvid(ground, now, elapsed);
+      } else {
+        nextArvidAt = arvidStartedAt + ARVID_INTERVAL;
+        arvidStartedAt = 0;
+      }
+    }
+
+    function drawDiscoBall(now) {
+      const s = personScale();
+      const bx = Math.floor(sceneWidth * .58);
+      const by = Math.floor(sceneHeight * .15);
+      const radius = 6 * s;
+      pixelRect(bx, 0, 1, by - radius, "#9aa4c8");
+      const turn = reducedMotion ? 0 : Math.floor(now / 160);
+      for (let gy = -radius; gy <= radius; gy += s) {
+        for (let gx = -radius; gx <= radius; gx += s) {
+          if (gx * gx + gy * gy > radius * radius) continue;
+          const tile = (gx / s + gy / s * 3 + turn) % 5;
+          const color = tile === 0 ? "#ffffff" : tile < 3 ? "#c7cfe8" : "#7b84b0";
+          pixelRect(bx + gx, by + gy, s, s, color);
+        }
+      }
+      return { bx, by };
+    }
+
+    function drawDiscoSpots(now) {
+      if (reducedMotion) return;
+      const s = personScale();
+      for (let spot = 0; spot < 10; spot += 1) {
+        const angle = now / 2200 + spot * .63;
+        const sx = sceneWidth * (.55 + Math.cos(angle) * .32);
+        const sy = sceneHeight * (.64 + Math.sin(angle * 1.7 + spot) * .1);
+        pixelRect(sx, sy, 2 * s, 2 * s, PALETTE[spot % PALETTE.length] + "66");
+      }
+    }
+
+    function updateConfetti(now) {
+      if (celebrating(now) && !paused && confetti.length < 360) {
+        for (let i = 0; i < 4; i += 1) {
+          confetti.push({
+            x: Math.random() * sceneWidth,
+            y: -4,
+            vy: .35 + Math.random() * .6,
+            phase: Math.random() * 100,
+            color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+            wide: Math.random() > .5
+          });
+        }
+      }
+      for (const piece of confetti) {
+        if (!paused) {
+          piece.y += piece.vy;
+          piece.x += Math.sin(frame / 20 + piece.phase) * .4;
+        }
+        const flip = Math.floor((frame + piece.phase) / 10) % 2;
+        pixelRect(piece.x, piece.y, piece.wide && flip ? 3 : 1, piece.wide && flip ? 1 : 2, piece.color);
+      }
+      for (let i = confetti.length - 1; i >= 0; i -= 1) {
+        if (confetti[i].y > sceneHeight) confetti.splice(i, 1);
+      }
+    }
+
+    function drawScene(now) {
+      // After midnight the room changes colour every second.
+      const PARTY_HUES = [130, 0, 52, 275, 210, 25, 320, 175];
+      const partyHue = PARTY_HUES[Math.floor(now / 1000) % PARTY_HUES.length];
+      const wallBands = celebrating(now) && !reducedMotion
+        ? [16, 20, 23, 18].map((light) => `hsl(${partyHue} 60% ${light}%)`)
+        : ["#141a33", "#1b2142", "#20274c", "#191f3d"];
+      wallBands.forEach((color, index) => {
+        pixelRect(0, Math.floor(sceneHeight * index / wallBands.length), sceneWidth, Math.ceil(sceneHeight / wallBands.length), color);
+      });
+      const panelTop = Math.floor(sceneHeight * .52);
+      const panelHeight = Math.floor(sceneHeight * .28);
+      for (let panel = 1; panel < 8; panel += 1) {
+        const panelX = Math.floor(panel * sceneWidth / 8);
+        pixelRect(panelX, panelTop, 1, panelHeight, "rgb(200 190 255 / 7%)");
+        pixelRect(panelX + 1, panelTop, 1, panelHeight, "rgb(5 6 18 / 12%)");
+      }
+
+      for (const skyWindow of skyWindows) {
+        updateFireworks(skyWindow, now);
+        drawSky(skyWindow);
+        drawWindowFrame(skyWindow);
+      }
+
+      drawGarland();
+      drawBalloons(now);
+      drawClock(now);
+      drawDiscoBall(now);
+
+      const ground = Math.floor(sceneHeight * .82);
+      pixelRect(0, ground - 5, sceneWidth, 2, "#6d4f86");
+      pixelRect(0, ground - 3, sceneWidth, 3, "#3a2b52");
+      pixelRect(0, ground, sceneWidth, sceneHeight - ground, "#4a3330");
+      for (let plank = 0; plank < 7; plank += 1) {
+        const y = ground + 3 + plank * Math.max(2, Math.floor(sceneHeight * .026));
+        pixelRect(0, y, sceneWidth, 1, "#5e403a");
+        pixelRect(Math.floor((plank % 2) * sceneWidth * .19), y + 1, 1, Math.max(1, Math.floor(sceneHeight * .025)), "#33231f");
+      }
+
+      drawDiscoSpots(now);
+      drawTable(ground, now);
+      const booth = boothLayout(ground);
+      drawPainting(booth, ground);
+      drawBanner(booth, ground);
+      DJS.forEach((dj, index) => drawDJBody(dj, booth.djXs[index], booth, now));
+      drawBooth(booth, ground, now);
+      DJS.forEach((dj, index) => drawDJArms(dj, booth.djXs[index], booth, now));
+      drawPlatter(booth, ground);
+      drawSaltPlatter(booth, ground);
+      drawSleepingDog(ground, now);
+      updateHuss(now);
+      for (const dancer of dancers) drawDancer(dancer, ground, now);
+      updateArvid(ground, now);
+      updateFood(ground, now);
+      drawHussBubble();
+      fxContext.clearRect(0, 0, sceneWidth, sceneHeight);
+      context = fxContext;
+      drawLasers(booth, now);
+      updateConfetti(now);
+      context = sceneContext;
+    }
+
+    function updateText(now) {
+      let eyebrow;
+      let text;
+      let message;
+      if (now < target) {
+        const remaining = Math.ceil((target - now) / 1000);
+        const days = Math.floor(remaining / 86400);
+        const hours = Math.floor(remaining % 86400 / 3600);
+        const minutes = Math.floor(remaining % 3600 / 60);
+        const seconds = remaining % 60;
+        const pad = (value) => String(value).padStart(2, "0");
+        const clock = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        text = days > 0 ? `${days}d ${clock}` : remaining <= 10 ? String(remaining) : clock;
+        eyebrow = `Nedräkning till ${targetYear}`;
+        message = "Champagnen är kall, raketerna står redo och det finns alltid plats för en till.";
+      } else {
+        text = String(targetYear);
+        eyebrow = "Tolvslaget har slagit";
+        message = `Skål! Välkommen in i ${targetYear}. Må det bli ett fint år.`;
+      }
+      if (text !== lastCountdownText) {
+        countdownEl.textContent = text;
+        eyebrowEl.textContent = eyebrow;
+        messageEl.textContent = message;
+        lastCountdownText = text;
+      }
+    }
+
+    function animate() {
+      const now = Date.now();
+      frame += 1;
+      drawScene(now);
+      updateText(now);
+      window.requestAnimationFrame(animate);
+    }
+
+    fireworksButton.addEventListener("click", () => {
+      paused = !paused;
+      fireworksButton.textContent = paused ? "Starta fyrverkerier" : "Pausa fyrverkerier";
+      fireworksButton.title = paused ? "Starta fyrverkerierna" : "Pausa fyrverkerierna";
+    });
+
+    fullscreenButton.addEventListener("click", async () => {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      const isFullscreen = Boolean(document.fullscreenElement);
+      fullscreenButton.textContent = isFullscreen ? "Avsluta helskärm" : "Helskärm";
+      fullscreenButton.title = isFullscreen ? "Avsluta helskärm" : "Visa i helskärm";
+    });
+
+    // Demo keys: A = Arvid now, H = HUSS now, F = food delivery now,
+    // M = midnight in 5 seconds.
+    document.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "a") {
+        arvidStartedAt = 0;
+        nextArvidAt = Date.now();
+      } else if (key === "h") {
+        hussStartedAt = 0;
+        nextHussAt = Date.now();
+      } else if (key === "f") {
+        foodStartedAt = 0;
+        nextFoodAt = Date.now();
+      } else if (key === "m") {
+        target = Date.now() + 5000;
+        lastCountdownText = "";
+      }
+    });
+
+    window.addEventListener("resize", resizeScene);
+    resizeScene();
+    fireworksButton.textContent = paused ? "Starta fyrverkerier" : "Pausa fyrverkerier";
+    animate();
+  </script>
+</body>
+</html>
